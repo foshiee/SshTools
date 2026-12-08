@@ -82,6 +82,7 @@ function Remove-SshId {
     if ($PSBoundParameters.ContainsKey('Port')) { $sshArgs += '-p', $Port }
 
     if ($PSCmdlet.ShouldProcess($Target, "Remove $($publicKey.Type) key ($($publicKey.Path)) from authorized_keys")) {
+        $ErrorActionPreference = 'Continue'   # see Copy-SshId: keep ssh's stderr from throwing in 5.1
         & ssh @sshArgs $Target $remote
         if ($LASTEXITCODE -ne 0) {
             throw "ssh exited with code $LASTEXITCODE"

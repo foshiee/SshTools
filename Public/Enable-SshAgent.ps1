@@ -105,6 +105,7 @@ function Enable-SshAgent {
     if ($NoAddKeys) { return }
 
     Assert-SshCommand ssh-add
+    $ErrorActionPreference = 'Continue'   # judge ssh-add by exit code; don't let its stderr throw in 5.1
     if ($IdentityFile) {
         foreach ($file in $IdentityFile) {
             $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($file)

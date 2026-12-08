@@ -17,6 +17,7 @@ All notable changes to SshTools. The format follows [Keep a Changelog](https://k
 ### Fixed
 
 - `New-SshKey` returned ssh-keygen's messages and randomart as strings along with the key object. They're now shown on screen only, so it returns just the key.
+- In Windows PowerShell 5.1 with `$ErrorActionPreference = 'Stop'`, `Copy-SshId`, `Remove-SshId`, `New-SshKey` and `Enable-SshAgent` could throw ssh's raw error text (for example "Connection refused") instead of their own message. They now judge ssh by its exit code.
 
 ## [1.1.1] - 2026-12-07
 

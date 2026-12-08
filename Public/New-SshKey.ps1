@@ -137,7 +137,9 @@ function New-SshKey {
     }
 
     # Show ssh-keygen's messages and randomart on screen, but keep them out of the output,
-    # so the command returns only the key object.
+    # so the command returns only the key object. Errors are judged by exit code, so native
+    # stderr mustn't throw under a caller's $ErrorActionPreference = 'Stop' (Windows PowerShell 5.1).
+    $ErrorActionPreference = 'Continue'
     & ssh-keygen @keygenArgs | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "ssh-keygen exited with code $LASTEXITCODE" }
 

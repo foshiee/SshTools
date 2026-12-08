@@ -107,6 +107,9 @@ function Copy-SshId {
     Write-Host "Copying $($publicKey.Type) key from $($publicKey.Path)" -ForegroundColor Cyan
 
     if ($PSCmdlet.ShouldProcess($Target, "Add $($publicKey.Path) to authorized_keys")) {
+        # Windows PowerShell 5.1 turns redirected native stderr into error records; with a
+        # caller's $ErrorActionPreference = 'Stop' those would throw before the exit code is checked.
+        $ErrorActionPreference = 'Continue'
         & ssh @sshArgs $Target $remote
         if ($LASTEXITCODE -ne 0) {
             throw "ssh exited with code $LASTEXITCODE"
