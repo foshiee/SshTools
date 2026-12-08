@@ -43,15 +43,16 @@ jobs:
           - name: PowerShell 7 on Linux
             os: ubuntu-latest
             shell: pwsh
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Pester
-        shell: ${{ matrix.shell }}
         run: Install-Module Pester -MinimumVersion 6.0 -Scope CurrentUser -Force -SkipPublisherCheck
 
       - name: Run tests
-        shell: ${{ matrix.shell }}
         run: |
           Import-Module Pester -MinimumVersion 6.0
           $PSVersionTable | Format-Table -AutoSize
