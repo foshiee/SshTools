@@ -1,0 +1,123 @@
+TOPIC
+    about_SshTools
+
+SHORT DESCRIPTION
+    PowerShell commands for everyday SSH tasks on Windows: copying keys to servers
+    (ssh-copy-id), testing key login, creating and listing keys, fixing key
+    permissions, enabling ssh-agent, and managing known_hosts and ssh config.
+
+LONG DESCRIPTION
+    SshTools wraps the OpenSSH client that ships with Windows (ssh, ssh-keygen,
+    ssh-add) and fills the gaps it leaves, such as having no ssh-copy-id.
+
+    It works in Windows PowerShell 5.1 and PowerShell 7+. Remote hosts are
+    Linux/Unix by default; Windows OpenSSH servers are supported with the
+    -Windows and -Administrator parameters.
+
+    Anywhere a command takes a target, you can give a host name, an IP address,
+    user@host, or a Host alias from ~/.ssh/config.
+
+COMMANDS
+    Copy-SshId (alias ssh-copy-id)
+        Installs your public key on a remote host.
+
+    Remove-SshId
+        Removes your public key from a remote host.
+
+    Test-SshConnection
+        Checks the SSH port is reachable and that key login works.
+
+    New-SshKey
+        Creates a key pair (Ed25519 by default; RSA is 4096-bit).
+
+    Get-SshKey
+        Lists your keys with type, comment, fingerprint and agent status.
+
+    Repair-SshKeyPermission
+        Fixes "UNPROTECTED PRIVATE KEY FILE" and "Bad permissions" errors.
+
+    Enable-SshAgent
+        Turns on the Windows ssh-agent service and loads your keys.
+
+    Remove-SshKnownHost
+        Removes a host's saved key after it's been rebuilt.
+
+    Get-SshHostConfig
+        Lists Host entries in ~/.ssh/config.
+
+    Add-SshHostConfig
+        Adds or replaces a Host entry in ~/.ssh/config.
+
+    Run Get-Help <command> -Full for details and examples.
+
+QUICK START
+    New-SshKey                            # create a key
+    Enable-SshAgent                       # once, from an elevated PowerShell
+    Copy-SshId admin@192.168.1.50         # install it on a server
+    Test-SshConnection admin@192.168.1.50 # check key login works
+
+COMMON TASKS
+    Give a server a short name and your key:
+
+        Add-SshHostConfig web1 10.0.0.5 -User admin
+        Copy-SshId web1
+        ssh web1
+
+    A server was rebuilt ("REMOTE HOST IDENTIFICATION HAS CHANGED"):
+
+        Remove-SshKnownHost web1
+        ssh web1          # check and accept the new host key
+        Copy-SshId web1
+
+    Use a downloaded .pem key:
+
+        Repair-SshKeyPermission ~\Downloads\server.pem
+        ssh -i ~\Downloads\server.pem ubuntu@203.0.113.10
+
+TAB COMPLETION
+    Host names from ~/.ssh/config and ~/.ssh/known_hosts complete with Tab for
+    -Target (Copy-SshId, Remove-SshId, Test-SshConnection, Remove-SshKnownHost),
+    -CopyTo (New-SshKey), -Name (Get-SshHostConfig, Add-SshHostConfig) and plain
+    ssh. A typed "user@" prefix is kept.
+
+    "ssh <Tab>" works once the module is loaded in the session. To have it from
+    the start, add "Import-Module SshTools" to your $PROFILE.
+
+WINDOWS SERVERS
+    Standard users' keys live in C:\Users\<user>\.ssh\authorized_keys; use
+    -Windows. Administrators' keys must be in
+    C:\ProgramData\ssh\administrators_authorized_keys, readable only by
+    Administrators and SYSTEM; use -Administrator, which sets that up.
+
+TROUBLESHOOTING
+    "UNPROTECTED PRIVATE KEY FILE"      Repair-SshKeyPermission
+    "REMOTE HOST IDENTIFICATION HAS CHANGED"
+                                        Remove-SshKnownHost <host>, if you know
+                                        the host was rebuilt
+    Still asked for a password          Test-SshConnection <host>; for Windows
+                                        admin accounts use -Administrator
+    Enable-SshAgent: service Disabled   Run it once as administrator
+    Passphrase asked every time         Check (Get-Command ssh).Source is
+                                        C:\Windows\System32\OpenSSH\ssh.exe
+
+NOTES
+    Remote changes are made with one ssh command over your normal connection,
+    so your config, jump hosts and password prompts all apply. Nothing is
+    installed on the server. Key passphrases are never seen by the module.
+
+    See README.md in the module folder for the full reference.
+
+SEE ALSO
+    Copy-SshId
+    Test-SshConnection
+    New-SshKey
+    Get-SshKey
+    Repair-SshKeyPermission
+    Enable-SshAgent
+    Remove-SshKnownHost
+    Get-SshHostConfig
+    Add-SshHostConfig
+
+KEYWORDS
+    ssh, openssh, ssh-copy-id, ssh-keygen, ssh-agent, authorized_keys,
+    known_hosts
