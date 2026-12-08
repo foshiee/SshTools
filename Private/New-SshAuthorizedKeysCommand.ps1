@@ -8,6 +8,7 @@ function New-SshAuthorizedKeysCommand {
     # PowerShell as the remote default shell. Administrators' keys go in
     # %ProgramData%\ssh\administrators_authorized_keys, which Windows OpenSSH requires to be
     # writable only by Administrators and SYSTEM.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Only builds and returns a command string; it changes nothing. Callers handle ShouldProcess.')]
     [CmdletBinding()]
     [OutputType([string])]
     param(

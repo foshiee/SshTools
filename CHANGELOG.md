@@ -2,6 +2,22 @@
 
 All notable changes to SshTools. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-08
+
+### Added
+
+- MIT license.
+- Pester tests (`tests\`) and a PSScriptAnalyzer settings file, run by GitHub Actions on Windows PowerShell 5.1, PowerShell 7 on Windows, and PowerShell 7 on Linux.
+
+### Changed
+
+- Manifest: author, license and project links, and gallery tags.
+- README: install from GitHub with git or as a ZIP, and a testing-status section.
+
+### Fixed
+
+- `New-SshKey` returned ssh-keygen's messages and randomart as strings along with the key object. They're now shown on screen only, so it returns just the key.
+
 ## [1.1.1] - 2026-12-07
 
 ### Fixed

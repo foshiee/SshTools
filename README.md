@@ -1,5 +1,9 @@
 # SshTools
 
+[![CI](https://github.com/foshiee/SshTools/actions/workflows/ci.yml/badge.svg)](https://github.com/foshiee/SshTools/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![PowerShell 5.1 | 7+](https://img.shields.io/badge/PowerShell-5.1%20%7C%207%2B-5391FE)
+
 PowerShell commands for the everyday SSH jobs that Windows' built-in OpenSSH client leaves to you: copying keys to servers (`ssh-copy-id`), testing key login, creating and listing keys, fixing key file permissions, turning on `ssh-agent`, clearing stale host keys, and managing `~/.ssh/config`. All of it with tab completion for your host names.
 
 ```powershell
@@ -12,6 +16,7 @@ ssh web1
 ## Contents
 
 - [Requirements](#requirements)
+- [Testing status](#testing-status)
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Commands](#commands)
@@ -21,7 +26,9 @@ ssh web1
 - [Troubleshooting](#troubleshooting)
 - [How it works](#how-it-works)
 - [Module layout](#module-layout)
+- [Contributing](#contributing)
 - [Changelog](#changelog)
+- [License](#license)
 
 ## Requirements
 
@@ -36,30 +43,58 @@ ssh web1
 
 Most commands also work in PowerShell 7 on Linux and macOS. `Enable-SshAgent` is Windows-only.
 
+## Testing status
+
+Everything has been tested on Windows 11 in PowerShell 5.1 and 7, and against Linux servers. The automated tests in `tests\` run on every push. A few paths need a setup that hasn't been available yet, so they're untested against real machines:
+
+- **Windows servers:** `Copy-SshId` / `Remove-SshId` with `-Windows` or `-Administrator`. The remote script has been run locally, but not over SSH to a real Windows server.
+- **`Enable-SshAgent` from an elevated session:** the path that changes the service's startup type.
+
+If you use one of these, please [open an issue](https://github.com/foshiee/SshTools/issues) to say whether it worked.
+
 ## Installation
 
-Copy the `SshTools` folder into one of your module folders:
+The module needs to end up in a folder named `SshTools` inside one of your PowerShell module folders. The first entry in `$env:PSModulePath` is your own one (for example `Documents\PowerShell\Modules` for PowerShell 7, or `Documents\WindowsPowerShell\Modules` for 5.1, under OneDrive if it backs up Documents).
 
-| PowerShell | Folder |
-|---|---|
-| PowerShell 7 | `$HOME\Documents\PowerShell\Modules\SshTools` |
-| Windows PowerShell 5.1 | `$HOME\Documents\WindowsPowerShell\Modules\SshTools` |
-
-For example, from the folder containing `SshTools`:
+### With git
 
 ```powershell
-Copy-Item .\SshTools "$HOME\Documents\PowerShell\Modules\" -Recurse -Force
+$modules = ($env:PSModulePath -split [IO.Path]::PathSeparator)[0]
+git clone https://github.com/foshiee/SshTools.git (Join-Path $modules 'SshTools')
 ```
 
-The commands then load automatically the first time you use one. To load the module by hand, or to pick up changes after updating it:
+To update later, run `git pull` in that folder.
+
+### Without git
+
+1. Download the ZIP from the green **Code** button on GitHub.
+2. Unblock it before extracting, so Windows doesn't refuse to run the scripts:
+
+   ```powershell
+   Unblock-File .\SshTools-main.zip
+   ```
+
+3. Extract it and move the folder into your module folder as `SshTools`:
+
+   ```powershell
+   $modules = ($env:PSModulePath -split [IO.Path]::PathSeparator)[0]
+   Expand-Archive .\SshTools-main.zip -DestinationPath $env:TEMP -Force
+   Move-Item "$env:TEMP\SshTools-main" (Join-Path $modules 'SshTools')
+   ```
+
+### Loading it
+
+The commands load automatically the first time you use one. To load the module by hand, or to pick up changes after updating it:
 
 ```powershell
 Import-Module SshTools -Force
 ```
 
-If your OneDrive backs up Documents, your Modules folder is under the OneDrive folder instead. Run `$env:PSModulePath -split ';'` to see where PowerShell looks.
+If PowerShell says running scripts is disabled, allow local and signed scripts for your account (once):
 
-> **Upgrading from an earlier version:** delete any old `SshCopyId` or `Copy-SshId` module folders, so you don't end up with two `ssh-copy-id` commands.
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
 ## Quick start
 
@@ -433,7 +468,7 @@ Copy-SshId admin@winserver01 -Administrator
 Remove-SshId admin@winserver01 -Administrator
 ```
 
-This works whether the server's default SSH shell is `cmd` or PowerShell.
+This should work whether the server's default SSH shell is `cmd` or PowerShell. It hasn't been tested against a real Windows server yet; see [Testing status](#testing-status).
 
 ## Troubleshooting
 
@@ -483,6 +518,10 @@ SshTools\
 ├── SshTools.psm1            Loader: loads Private\ and Public\, registers tab completion
 ├── README.md                This file
 ├── CHANGELOG.md             Version history
+├── LICENSE                  MIT license
+├── PSScriptAnalyzerSettings.psd1   Lint settings
+├── tests\                   Pester tests (not included in ZIP downloads)
+├── .github\workflows\ci.yml Runs the lint and tests on every push
 ├── en-US\
 │   └── about_SshTools.help.txt   Get-Help about_SshTools
 ├── Public\                  One exported command per file, named after it
@@ -515,7 +554,26 @@ SshTools\
 1. **Create the file:** add `Public\Verb-Noun.ps1` containing one function with the same name. Use an approved verb (`Get-Verb`) and include comment-based help.
 2. **Export it:** add the name to `FunctionsToExport` in `SshTools.psd1`, so PowerShell can find it before the module is loaded.
 3. **Reload:** run `Import-Module SshTools -Force` and check it with `Get-Help Verb-Noun -Full`.
+4. **Test:** add tests under `tests\`. The help tests check every parameter has a `.PARAMETER` entry.
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a pull request, run the linter and the tests (they need [Pester](https://pester.dev) 6 and PSScriptAnalyzer, and the OpenSSH client; no server is needed):
+
+```powershell
+Install-Module Pester -MinimumVersion 6.0 -Scope CurrentUser -SkipPublisherCheck
+Install-Module PSScriptAnalyzer -Scope CurrentUser
+
+Invoke-ScriptAnalyzer -Path . -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
+Invoke-Pester .\tests
+```
+
+GitHub Actions runs both on Windows PowerShell 5.1, PowerShell 7 on Windows, and PowerShell 7 on Linux.
 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE)

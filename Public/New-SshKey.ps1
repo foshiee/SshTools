@@ -136,7 +136,9 @@ function New-SshKey {
         New-Item -ItemType Directory -Path $directory | Out-Null
     }
 
-    & ssh-keygen @keygenArgs
+    # Show ssh-keygen's messages and randomart on screen, but keep them out of the output,
+    # so the command returns only the key object.
+    & ssh-keygen @keygenArgs | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "ssh-keygen exited with code $LASTEXITCODE" }
 
     Get-SshKey -Path "$path.pub"

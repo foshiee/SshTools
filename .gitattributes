@@ -1,0 +1,17 @@
+# Store and check out text files with LF line endings on every platform.
+# Windows PowerShell 5.1 and PowerShell 7 both read LF scripts fine.
+* text=auto eol=lf
+
+*.ps1   text eol=lf
+*.psm1  text eol=lf
+*.psd1  text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.yml   text eol=lf
+LICENSE text eol=lf
+
+# Leave development-only files out of "Download ZIP" and release archives.
+/tests              export-ignore
+/.github            export-ignore
+/.gitattributes     export-ignore
+/PSScriptAnalyzerSettings.psd1 export-ignore

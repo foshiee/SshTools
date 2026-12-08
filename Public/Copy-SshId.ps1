@@ -78,6 +78,7 @@
     about_SshTools
 #>
 function Copy-SshId {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'Coloured progress and next-step hints for the person at the console, like ssh-copy-id prints. The command returns no objects.')]
     [CmdletBinding(SupportsShouldProcess)]
     [Alias('ssh-copy-id')]
     param(

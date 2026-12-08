@@ -13,17 +13,19 @@ foreach ($file in $private + $public) {
     }
 }
 
+# Completers get (commandName, parameterName, wordToComplete, commandAst, fakeBoundParameters);
+# only the word being completed ($args[2]) is needed here.
+
 # Host names from ~/.ssh/config and known_hosts.
 $hostCompleter = {
-    param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-    Get-SshHostCompletion -WordToComplete $wordToComplete
+    Get-SshHostCompletion -WordToComplete $args[2]
 }
 Register-ArgumentCompleter -CommandName Copy-SshId, Remove-SshId, Test-SshConnection, Remove-SshKnownHost -ParameterName Target -ScriptBlock $hostCompleter
 Register-ArgumentCompleter -CommandName New-SshKey -ParameterName CopyTo -ScriptBlock $hostCompleter
 
 # Host aliases from ~/.ssh/config only.
 Register-ArgumentCompleter -CommandName Get-SshHostConfig, Add-SshHostConfig -ParameterName Name -ScriptBlock {
-    param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
+    $wordToComplete = $args[2]
     @((Read-SshConfig).Blocks | ForEach-Object { $_.Patterns }) |
         Where-Object { $_ -notmatch '[*?!]' -and $_ -like "$wordToComplete*" } |
         Sort-Object -Unique |
