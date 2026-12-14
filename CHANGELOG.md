@@ -2,6 +2,17 @@
 
 All notable changes to SshTools. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Published to the [PowerShell Gallery](https://www.powershellgallery.com/packages/SshTools) (1.1.2 was the first version there).
+- `tools\Publish-Gallery.ps1` release script (not part of the package).
+
+### Changed
+
+- README: installing from the Gallery is now the recommended method; added Gallery badges and release steps.
+
 ## [1.1.2] - 2026-12-08
 
 ### Added

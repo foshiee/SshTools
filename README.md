@@ -1,6 +1,8 @@
 # SshTools
 
 [![CI](https://github.com/foshiee/SshTools/actions/workflows/ci.yml/badge.svg)](https://github.com/foshiee/SshTools/actions/workflows/ci.yml)
+[![PowerShell Gallery](https://img.shields.io/powershellgallery/v/SshTools?label=PSGallery)](https://www.powershellgallery.com/packages/SshTools)
+[![Downloads](https://img.shields.io/powershellgallery/dt/SshTools)](https://www.powershellgallery.com/packages/SshTools)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![PowerShell 5.1 | 7+](https://img.shields.io/badge/PowerShell-5.1%20%7C%207%2B-5391FE)
 
@@ -54,9 +56,29 @@ If you use one of these, please [open an issue](https://github.com/foshiee/SshTo
 
 ## Installation
 
-The module needs to end up in a folder named `SshTools` inside one of your PowerShell module folders. The first entry in `$env:PSModulePath` is your own one (for example `Documents\PowerShell\Modules` for PowerShell 7, or `Documents\WindowsPowerShell\Modules` for 5.1, under OneDrive if it backs up Documents).
+### From the PowerShell Gallery (recommended)
 
-### With git
+SshTools is published on the [PowerShell Gallery](https://www.powershellgallery.com/packages/SshTools). In PowerShell 7.4 or later:
+
+```powershell
+Install-PSResource SshTools -Repository PSGallery
+```
+
+Naming the repository matters: recent versions of PSResourceGet also search the Microsoft Artifact Registry first, which doesn't have SshTools and prints a harmless `Not Found` error.
+
+In Windows PowerShell 5.1 or older PowerShell 7 versions:
+
+```powershell
+Install-Module SshTools -Scope CurrentUser
+```
+
+If it asks about an untrusted repository, answer **Y** (that's the Gallery's default setting). To update later, run `Update-PSResource SshTools -Repository PSGallery` or `Update-Module SshTools`.
+
+### From GitHub
+
+Use this to get the latest changes before they're released. The module needs to end up in a folder named `SshTools` inside one of your PowerShell module folders. The first entry in `$env:PSModulePath` is your own one (for example `Documents\PowerShell\Modules` for PowerShell 7, or `Documents\WindowsPowerShell\Modules` for 5.1, under OneDrive if it backs up Documents).
+
+#### With git
 
 ```powershell
 $modules = ($env:PSModulePath -split [IO.Path]::PathSeparator)[0]
@@ -65,7 +87,7 @@ git clone https://github.com/foshiee/SshTools.git (Join-Path $modules 'SshTools'
 
 To update later, run `git pull` in that folder.
 
-### Without git
+#### Without git
 
 1. Download the ZIP from the green **Code** button on GitHub.
 2. Unblock it before extracting, so Windows doesn't refuse to run the scripts:
@@ -522,6 +544,7 @@ SshTools\
 ├── PSScriptAnalyzerSettings.psd1   Lint settings
 ├── tests\                   Pester tests (not included in ZIP downloads)
 ├── .github\workflows\ci.yml Runs the lint and tests on every push
+├── tools\Publish-Gallery.ps1   Publishes a release to the PowerShell Gallery
 ├── en-US\
 │   └── about_SshTools.help.txt   Get-Help about_SshTools
 ├── Public\                  One exported command per file, named after it
@@ -569,6 +592,8 @@ Invoke-Pester .\tests
 ```
 
 GitHub Actions runs both on Windows PowerShell 5.1, PowerShell 7 on Windows, and PowerShell 7 on Linux.
+
+**Releasing (maintainer):** bump `ModuleVersion` in `SshTools.psd1`, add a `CHANGELOG.md` entry, commit and push, wait for CI to pass, then run `./tools/Publish-Gallery.ps1`. It publishes the committed HEAD, leaving out tests and dev files, and asks for the Gallery API key.
 
 ## Changelog
 
